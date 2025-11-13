@@ -11,7 +11,7 @@ spring:
         options:
           model: qwen-plus
 
-# springdoc-openapi????
+# springdoc-openapi
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
@@ -23,7 +23,6 @@ springdoc:
     - group: 'default'
       paths-to-match: '/**'
       packages-to-scan: com.qiushui.qiu03aiagentbackend.controller
-# knife4j???????????????
 knife4j:
   enable: true
   setting:
