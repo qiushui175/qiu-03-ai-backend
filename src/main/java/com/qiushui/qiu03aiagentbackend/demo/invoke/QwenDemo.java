@@ -17,8 +17,8 @@ import jakarta.annotation.Resource;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-
-@Component
+// 激活模块
+//@Component
 public class QwenDemo implements CommandLineRunner {
     @Resource
     private AliyunConfig aliyunConfig;
