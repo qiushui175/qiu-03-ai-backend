@@ -5,6 +5,11 @@ spring:
   profiles:
     include: local
 
+  ai:
+    dashscope:
+      chat:
+        options:
+          model: qwen-plus
 
 # springdoc-openapi????
 springdoc:
