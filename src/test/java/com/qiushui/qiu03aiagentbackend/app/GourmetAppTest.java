@@ -1,0 +1,45 @@
+package com.qiushui.qiu03aiagentbackend.app;
+
+import jakarta.annotation.Resource;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * @author qiu
+ * @version 1.0
+ * @className GourmetAppTest
+ * @packageName com.qiushui.qiu03aiagentbackend.app
+ * @Description
+ * @date 2025/11/13 19:13
+ * @since 1.0
+ */
+@SpringBootTest
+class GourmetAppTest {
+
+    @Resource
+    private GourmetApp gourmetApp;
+
+    @Test
+    void doChat() {
+
+        String chatId = "test-chat-001";
+
+        String message = "我想吃点辣的，有什么推荐吗？";
+        String response1 = gourmetApp.doChat(message, chatId);
+
+//        System.out.println("User: " + message);
+//        System.out.println("GourmetApp: " + response1);
+
+        message = "那你能推荐一家附近的北京菜吗？";
+        String response2 = gourmetApp.doChat(message, chatId);
+//        System.out.println("User: " + message);
+//        System.out.println("GourmetApp: " + response2);
+
+        message = "你还记得我想吃什么口味的吗，你还记得我想吃什么菜吗？";
+        String response3 = gourmetApp.doChat(message, chatId);
+//        System.out.println("User: " + message);
+//        System.out.println("GourmetApp: " + response3);
+    }
+}
