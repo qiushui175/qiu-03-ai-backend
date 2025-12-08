@@ -42,4 +42,10 @@ class GourmetAppTest {
 //        System.out.println("User: " + message);
 //        System.out.println("GourmetApp: " + response3);
     }
+
+    @Test
+    void doChatWithReport() {
+        String s = gourmetApp.doChatWithReport("我叫秋水，帮我推荐一些川菜", "test-chat-002");
+        System.out.println(s);
+    }
 }

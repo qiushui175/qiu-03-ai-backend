@@ -7,7 +7,10 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.InMemoryChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 import static org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor.CHAT_MEMORY_CONVERSATION_ID_KEY;
 import static org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor.CHAT_MEMORY_RETRIEVE_SIZE_KEY;
@@ -41,13 +44,29 @@ public class GourmetApp {
     }
 
     public String doChat(String userInput, String chatId) {
-        ChatClient.CallResponseSpec callResponseSpec = chatClient
+        ChatResponse chatResponse = chatClient
                 .prompt()
                 .user(userInput)
                 .advisors(advisor -> advisor.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)
                         .param(CHAT_MEMORY_RETRIEVE_SIZE_KEY, MAX_MEMORY_TURNS))
-                .call();
-        String response = callResponseSpec.content();
+                .call().chatResponse();
+        String response = chatResponse.getResult().getOutput().getContent();
         return response;
+    }
+
+    record recommendListReport(String name, List<String> menu){
+
+    }
+
+    public String doChatWithReport(String userInput, String chatId) {
+        recommendListReport recommendListReport = chatClient
+                .prompt()
+                .system(SYSTEM_PROMPT + "请根据之前的对话内容，生成一个名称为{用户名}推荐清单，列出推荐的餐厅名称及其特色菜品。将推荐清单以结构化的方式返回，方便用户查看。")
+                .user(userInput)
+                .advisors(advisor -> advisor.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)
+                        .param(CHAT_MEMORY_RETRIEVE_SIZE_KEY, MAX_MEMORY_TURNS))
+                .call()
+                .entity(recommendListReport.class);
+        return recommendListReport.toString();
     }
 }
