@@ -28,6 +28,6 @@ public class springAiAlibabaDemo implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        System.out.println(dashScopeChatModel.call(new Prompt("你好，请问你是谁")).getResult().getOutput().getContent());
+        System.out.println(dashScopeChatModel.call(new Prompt("你好，请问你是谁")).getResult().getOutput().getText());
     }
 }

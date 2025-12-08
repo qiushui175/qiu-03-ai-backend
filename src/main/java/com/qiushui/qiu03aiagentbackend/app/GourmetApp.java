@@ -28,7 +28,7 @@ import static org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvis
 @Slf4j
 public class GourmetApp {
     private final ChatClient chatClient;
-    private static final String SYSTEM_PROMPT = "你是一个美食专家，擅长推荐各种美食和餐厅。无论用户提出什么样的美食相关问题，你都能提供专业的建议和推荐。";
+    private static final String SYSTEM_PROMPT = "你是一个美食专家，擅长推荐各种美食和餐厅、解答烹饪技巧、解答食材知识、介绍美食文化。无论用户提出什么样的美食相关问题，你都能提供专业的建议和推荐。";
 
     private static final Integer MAX_MEMORY_TURNS = 10;
 
@@ -50,7 +50,7 @@ public class GourmetApp {
                 .advisors(advisor -> advisor.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)
                         .param(CHAT_MEMORY_RETRIEVE_SIZE_KEY, MAX_MEMORY_TURNS))
                 .call().chatResponse();
-        String response = chatResponse.getResult().getOutput().getContent();
+        String response = chatResponse.getResult().getOutput().getText();
         return response;
     }
 
