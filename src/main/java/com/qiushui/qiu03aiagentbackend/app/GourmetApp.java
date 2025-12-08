@@ -1,13 +1,16 @@
 package com.qiushui.qiu03aiagentbackend.app;
 
 import com.qiushui.qiu03aiagentbackend.advisor.MyLoggerAdvisor;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.InMemoryChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -32,6 +35,9 @@ public class GourmetApp {
 
     private static final Integer MAX_MEMORY_TURNS = 10;
 
+    @Resource
+    private VectorStore gourmetAppVectorStore;
+
     public GourmetApp(ChatModel dashScopeChatModel) {
         // 设置初始化记忆
         // 基于内存的记忆存储
@@ -43,6 +49,12 @@ public class GourmetApp {
         this.chatClient = client;
     }
 
+    /**
+     * 普通对话
+     * @param userInput
+     * @param chatId
+     * @return
+     */
     public String doChat(String userInput, String chatId) {
         ChatResponse chatResponse = chatClient
                 .prompt()
@@ -58,6 +70,12 @@ public class GourmetApp {
 
     }
 
+    /**
+     * 生成推荐清单的对话
+     * @param userInput
+     * @param chatId
+     * @return
+     */
     public String doChatWithReport(String userInput, String chatId) {
         recommendListReport recommendListReport = chatClient
                 .prompt()
@@ -68,5 +86,22 @@ public class GourmetApp {
                 .call()
                 .entity(recommendListReport.class);
         return recommendListReport.toString();
+    }
+
+
+    public String doChatWithRAG(String userInput, String chatId) {
+        ChatResponse chatResponse = chatClient.prompt()
+                .user(userInput)
+                // 记忆内容
+                .advisors(advisor -> advisor.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)
+                        .param(CHAT_MEMORY_RETRIEVE_SIZE_KEY, MAX_MEMORY_TURNS))
+                .advisors(new MyLoggerAdvisor())
+                // RAG内容
+                .advisors(new QuestionAnswerAdvisor(gourmetAppVectorStore))
+                .call()
+                .chatResponse();
+        String response = chatResponse.getResult().getOutput().getText();
+        log.info("RAG Response: {}", response);
+        return response;
     }
 }

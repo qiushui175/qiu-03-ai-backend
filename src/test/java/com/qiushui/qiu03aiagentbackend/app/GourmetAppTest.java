@@ -48,4 +48,9 @@ class GourmetAppTest {
         String s = gourmetApp.doChatWithReport("我叫秋水，帮我推荐一些川菜", "test-chat-002");
         System.out.println(s);
     }
+
+    @Test
+    void doChatWithRAG(){
+        gourmetApp.doChatWithRAG("鸡蛋的新鲜程度会影响菜肴的口感吗？", "test-chat-003");
+    }
 }
