@@ -7,6 +7,7 @@ import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 
 import java.util.List;
 
@@ -34,6 +35,7 @@ public class GourmetAppVectorStoreConfig {
      * @return
      */
     @Bean
+    @Lazy
     VectorStore gourmetAppVectorStore(EmbeddingModel embeddingModel){
         SimpleVectorStore simpleVectorStore = SimpleVectorStore.builder(embeddingModel).build();
         List<Document> documents = gourmetAppDocumentLoader.loadDocuments();

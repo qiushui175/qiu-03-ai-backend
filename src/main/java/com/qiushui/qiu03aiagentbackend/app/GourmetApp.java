@@ -11,6 +11,7 @@ import org.springframework.ai.chat.memory.InMemoryChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -36,6 +37,7 @@ public class GourmetApp {
     private static final Integer MAX_MEMORY_TURNS = 10;
 
     @Resource
+    @Lazy
     private VectorStore gourmetAppVectorStore;
 
     public GourmetApp(ChatModel dashScopeChatModel) {
@@ -106,6 +108,7 @@ public class GourmetApp {
     }
 
     @Resource
+    @Lazy
     private VectorStore pgVectorStore;
 
     public String doChatWithRAGUsePgStore(String userInput, String chatId) {
