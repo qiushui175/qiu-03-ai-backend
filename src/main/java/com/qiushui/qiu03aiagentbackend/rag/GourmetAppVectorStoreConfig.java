@@ -25,6 +25,9 @@ public class GourmetAppVectorStoreConfig {
     @Resource
     private GourmetAppDocumentLoader gourmetAppDocumentLoader;
 
+    @Resource
+    private MyKeywordEnricher myKeywordEnricher;
+
     /**
      * 美食应用向量存储
      * @param embeddingModel
@@ -34,6 +37,10 @@ public class GourmetAppVectorStoreConfig {
     VectorStore gourmetAppVectorStore(EmbeddingModel embeddingModel){
         SimpleVectorStore simpleVectorStore = SimpleVectorStore.builder(embeddingModel).build();
         List<Document> documents = gourmetAppDocumentLoader.loadDocuments();
+
+        // 进行元信息增强
+        documents = myKeywordEnricher.enrichDocuments(documents, 5);
+
         simpleVectorStore.add(documents);
         return simpleVectorStore;
     }
