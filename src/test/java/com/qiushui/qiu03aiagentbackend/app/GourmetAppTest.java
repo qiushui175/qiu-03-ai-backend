@@ -53,4 +53,9 @@ class GourmetAppTest {
     void doChatWithRAG(){
         gourmetApp.doChatWithRAG("鸡蛋的新鲜程度会影响菜肴的口感吗？", "test-chat-003");
     }
+
+    @Test
+    void doChatWithPGStore(){
+        gourmetApp.doChatWithRAGUsePgStore("请问失恋了怎么办", "test-chat-004");
+    }
 }

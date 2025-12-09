@@ -90,6 +90,19 @@
 			<artifactId>spring-ai-markdown-document-reader</artifactId>
 			<version>1.0.0-M6</version>
 		</dependency>
+
+		<!--pg数据库-->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
+			<version>1.0.0-M7</version>
+		</dependency>
+
+<!--		<dependency>-->
+<!--			<groupId>org.postgresql</groupId>-->
+<!--			<artifactId>postgresql</artifactId>-->
+<!--			<scope>runtime</scope>-->
+<!--		</dependency>-->
 	</dependencies>
 
 

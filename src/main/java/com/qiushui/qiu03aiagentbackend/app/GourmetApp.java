@@ -104,4 +104,23 @@ public class GourmetApp {
         log.info("RAG Response: {}", response);
         return response;
     }
+
+    @Resource
+    private VectorStore pgVectorStore;
+
+    public String doChatWithRAGUsePgStore(String userInput, String chatId) {
+        ChatResponse chatResponse = chatClient.prompt()
+                .user(userInput)
+                // 记忆内容
+                .advisors(advisor -> advisor.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)
+                        .param(CHAT_MEMORY_RETRIEVE_SIZE_KEY, MAX_MEMORY_TURNS))
+                .advisors(new MyLoggerAdvisor())
+                // RAG内容
+                .advisors(new QuestionAnswerAdvisor(pgVectorStore))
+                .call()
+                .chatResponse();
+        String response = chatResponse.getResult().getOutput().getText();
+        log.info("RAG Response: {}", response);
+        return response;
+    }
 }
