@@ -58,4 +58,9 @@ class GourmetAppTest {
     void doChatWithPGStore(){
         gourmetApp.doChatWithRAGUsePgStore("请问失恋了怎么办", "test-chat-004");
     }
+
+    @Test
+    void doChatWithRAGUseRewriter(){
+        gourmetApp.doChatWithRAGUseRewriter("我是一个喜欢吃辣的人，请你推荐一些可以在北京这边找到的有特色的", "test-chat-005");
+    }
 }

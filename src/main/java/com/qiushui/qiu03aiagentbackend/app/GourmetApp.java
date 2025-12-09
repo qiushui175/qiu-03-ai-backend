@@ -1,6 +1,7 @@
 package com.qiushui.qiu03aiagentbackend.app;
 
 import com.qiushui.qiu03aiagentbackend.advisor.MyLoggerAdvisor;
+import com.qiushui.qiu03aiagentbackend.rag.MyQueryRewriter;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 
@@ -37,6 +38,9 @@ public class GourmetApp {
     private static final Integer MAX_MEMORY_TURNS = 10;
 
     @Resource
+    private MyQueryRewriter myQueryRewriter;
+
+    @Resource
     @Lazy
     private VectorStore gourmetAppVectorStore;
 
@@ -53,6 +57,7 @@ public class GourmetApp {
 
     /**
      * 普通对话
+     *
      * @param userInput
      * @param chatId
      * @return
@@ -68,12 +73,13 @@ public class GourmetApp {
         return response;
     }
 
-    record recommendListReport(String name, List<String> menu){
+    record recommendListReport(String name, List<String> menu) {
 
     }
 
     /**
      * 生成推荐清单的对话
+     *
      * @param userInput
      * @param chatId
      * @return
@@ -120,6 +126,22 @@ public class GourmetApp {
                 .advisors(new MyLoggerAdvisor())
                 // RAG内容
                 .advisors(new QuestionAnswerAdvisor(pgVectorStore))
+                .call()
+                .chatResponse();
+        String response = chatResponse.getResult().getOutput().getText();
+        log.info("RAG Response: {}", response);
+        return response;
+    }
+
+    public String doChatWithRAGUseRewriter(String userInput, String chatId) {
+        ChatResponse chatResponse = chatClient.prompt()
+                .user(myQueryRewriter.doRewrite(userInput))
+                // 记忆内容
+                .advisors(advisor -> advisor.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)
+                        .param(CHAT_MEMORY_RETRIEVE_SIZE_KEY, MAX_MEMORY_TURNS))
+                .advisors(new MyLoggerAdvisor())
+                // RAG内容
+                .advisors(new QuestionAnswerAdvisor(gourmetAppVectorStore))
                 .call()
                 .chatResponse();
         String response = chatResponse.getResult().getOutput().getText();
