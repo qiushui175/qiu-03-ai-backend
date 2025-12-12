@@ -1,6 +1,7 @@
 package com.qiushui.qiu03aiagentbackend.app;
 
 import com.qiushui.qiu03aiagentbackend.advisor.MyLoggerAdvisor;
+import com.qiushui.qiu03aiagentbackend.rag.GourmetAppRagCustomAdvisorFactory;
 import com.qiushui.qiu03aiagentbackend.rag.MyQueryRewriter;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -146,6 +147,23 @@ public class GourmetApp {
                 .chatResponse();
         String response = chatResponse.getResult().getOutput().getText();
         log.info("RAG Response: {}", response);
+        return response;
+    }
+
+
+
+    public String doChatWithRAGUseCustomAdvisor(String userInput, String chatId) {
+        ChatResponse chatResponse = chatClient.prompt()
+                .user(myQueryRewriter.doRewrite(userInput))
+                // 记忆内容
+                .advisors(advisor -> advisor.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)
+                        .param(CHAT_MEMORY_RETRIEVE_SIZE_KEY, MAX_MEMORY_TURNS))
+                .advisors(new MyLoggerAdvisor())
+                // RAG内容,这里使用自定义的顾问检索
+                .advisors(GourmetAppRagCustomAdvisorFactory.createAdvisor(gourmetAppVectorStore))
+                .call()
+                .chatResponse();
+        String response = chatResponse.getResult().getOutput().getText();
         return response;
     }
 }

@@ -63,4 +63,11 @@ class GourmetAppTest {
     void doChatWithRAGUseRewriter(){
         gourmetApp.doChatWithRAGUseRewriter("我是一个喜欢吃辣的人，请你推荐一些可以在北京这边找到的有特色的", "test-chat-005");
     }
+
+
+    @Test
+    void doChatWithRAGUseCustomAdvisor(){
+        gourmetApp.doChatWithRAGUseCustomAdvisor("我失恋了怎么办", "test-chat-006");
+        gourmetApp.doChatWithRAGUseCustomAdvisor("推荐吃的", "test-chat-007");
+    }
 }
