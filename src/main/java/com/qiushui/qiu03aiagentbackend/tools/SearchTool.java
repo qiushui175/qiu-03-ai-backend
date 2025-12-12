@@ -143,48 +143,4 @@ public class SearchTool {
             return jsonResponse;
         }
     }
-
-    /**
-     * Alternative search method using Google engine
-     * (in case Baidu is not available in your SearchAPI plan)
-     */
-    @Tool(description = "Search for information using Google via search-api")
-    public String googleSearch(@ToolParam(description = "The query to search for") String query) {
-        if (query == null || query.trim().isEmpty()) {
-            return "Error:  Search query cannot be empty";
-        }
-
-        try {
-            String url = UriComponentsBuilder
-                    .fromHttpUrl(API_BASE_URL)
-                    .queryParam("engine", "google")
-                    .queryParam("q", query)
-                    .queryParam("api_key", apiKey)
-                    .build()
-                    .toUriString();
-
-            log.info("Performing Google search with query: {}", query);
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            HttpEntity<String> entity = new HttpEntity<>(headers);
-
-            ResponseEntity<String> response = restTemplate.exchange(
-                    url,
-                    HttpMethod.GET,
-                    entity,
-                    String.class
-            );
-
-            if (response.getStatusCode() == HttpStatus.OK) {
-                return formatSearchResults(response.getBody());
-            } else {
-                return "Error: Received status code " + response.getStatusCode();
-            }
-
-        } catch (Exception e) {
-            log.error("Error during Google search", e);
-            return "Error during search: " + e.getMessage();
-        }
-    }
 }

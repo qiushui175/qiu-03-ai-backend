@@ -12,6 +12,7 @@ import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.InMemoryChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
@@ -163,6 +164,21 @@ public class GourmetApp {
                 .advisors(GourmetAppRagCustomAdvisorFactory.createAdvisor(gourmetAppVectorStore))
                 .call()
                 .chatResponse();
+        String response = chatResponse.getResult().getOutput().getText();
+        return response;
+    }
+
+    @Resource
+    private ToolCallback[] allTools;
+
+    public String doChatWithTools(String userInput, String chatId) {
+        ChatResponse chatResponse = chatClient
+                .prompt()
+                .user(userInput)
+                .advisors(advisor -> advisor.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)
+                        .param(CHAT_MEMORY_RETRIEVE_SIZE_KEY, MAX_MEMORY_TURNS))
+                .tools(allTools)
+                .call().chatResponse();
         String response = chatResponse.getResult().getOutput().getText();
         return response;
     }
