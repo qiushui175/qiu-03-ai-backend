@@ -38,3 +38,19 @@ server:
   port: 8301
   servlet:
     context-path: /api
+
+
+
+command-tool:
+  enabled: true
+  powershell-enabled: true
+  timeout:  30
+  max-output-length: 10000
+  # 可选配置
+  # additional-dangerous-commands:
+  #   - myDangerousCommand1
+  #   - myDangerousCommand2
+  # allowed-commands:
+  #   - dir
+  #   - ipconfig
+  #   - systeminfo
