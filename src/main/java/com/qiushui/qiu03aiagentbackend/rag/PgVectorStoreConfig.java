@@ -18,7 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * @date 2025/12/9 13:53
  * @since 1.0
  */
-@Configuration
+//@Configuration
 public class PgVectorStoreConfig {
 
     @Resource

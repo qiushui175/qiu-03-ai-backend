@@ -4,6 +4,7 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.stereotype.Component;
 
 /**
  * @author qiu
@@ -14,6 +15,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
  * @date 2025/12/12 18:13
  * @since 1.0
  */
+@Component
 public class WebScrapingTool {
 
     @Tool(description = "scrape content from a web page")

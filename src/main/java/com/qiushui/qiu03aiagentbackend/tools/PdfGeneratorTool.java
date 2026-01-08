@@ -28,7 +28,7 @@ import java.util.ArrayList;
  * @author qiu
  * @version 1.0
  * @className PdfGeneratorTool
- * @packageName com.qiushui. qiu03aiagentbackend.tools
+ * @packageName com.qiushui.qiu03aiagentbackend.tools
  * @Description AI PDF生成工具 - 支持中文内容生成PDF文件
  * @date 2025/12/12 19:00
  * @since 1.0

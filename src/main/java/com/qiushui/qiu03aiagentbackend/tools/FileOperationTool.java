@@ -4,6 +4,7 @@ import cn.hutool.core.io.FileUtil;
 import com.qiushui.qiu03aiagentbackend.constant.FileConstant;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.stereotype.Component;
 
 /**
  * @author qiu
@@ -14,6 +15,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
  * @date 2025/12/12 17:40
  * @since 1.0
  */
+@Component
 public class FileOperationTool {
 
     private static final String FILE_SAVE_PATH = FileConstant.FILE_SAVE_PATH + "/file";

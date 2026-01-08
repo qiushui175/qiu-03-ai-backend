@@ -18,16 +18,37 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class ToolRegistration {
 
+//    @Bean
+//    public ToolCallback[] allTools() {
+//        return ToolCallbacks.from(
+//                new DownloadFileTool(),
+//                new FileOperationTool(),
+//                new SearchTool(),
+//                new WebScrapingTool(),
+//                new PdfGeneratorTool()
+//                // 命令行工具，如果需要启用，请取消注释
+////                new WinTerminalTool()
+//        );
+//    }
+
+    // 从spring中获取所有的ToolCallback的实现类
     @Bean
-    public ToolCallback[] allTools() {
+    public ToolCallback[] allTools(DownloadFileTool downloadFileTool,
+                                   FileOperationTool fileOperationTool,
+                                   SearchTool searchTool,
+                                   WebScrapingTool webScrapingTool,
+                                   PdfGeneratorTool pdfGeneratorTool,
+                                   TerminateTool terminateTool
+    ) {
         return ToolCallbacks.from(
-                new DownloadFileTool(),
-                new FileOperationTool(),
-                new SearchTool(),
-                new WebScrapingTool()
-                // 命令行工具，如果需要启用，请取消注释
-//                new WinTerminalTool()
+                downloadFileTool,
+                fileOperationTool,
+                searchTool,
+                webScrapingTool,
+                pdfGeneratorTool,
+                terminateTool
         );
+
     }
 
 }
