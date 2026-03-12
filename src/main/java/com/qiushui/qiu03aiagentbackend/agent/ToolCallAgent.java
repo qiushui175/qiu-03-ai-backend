@@ -1,8 +1,13 @@
 package com.qiushui.qiu03aiagentbackend.agent;
 
+import cn.hutool.Hutool;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSON;
+import cn.hutool.json.JSONUtil;
 import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
+import com.qiushui.qiu03aiagentbackend.pojo.ActRecord;
+import com.qiushui.qiu03aiagentbackend.service.TraceCollector;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +24,7 @@ import org.springframework.ai.tool.ToolCallback;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -34,6 +40,7 @@ import java.util.stream.Collectors;
 @Data
 @Slf4j
 public class ToolCallAgent extends ReActAgent {
+    private final TraceCollector traceCollector;
 
     // 可使用的工具
     private final ToolCallback[] availableTools;
@@ -45,13 +52,14 @@ public class ToolCallAgent extends ReActAgent {
     // 自主控制工具调用
     private final ChatOptions chatOptions;
 
-    public ToolCallAgent(ToolCallback[] availableTools) {
+    public ToolCallAgent(ToolCallback[] availableTools, TraceCollector traceCollector) {
         super();
         this.availableTools = availableTools;
         this.toolCallingManager = ToolCallingManager.builder().build();
         this.chatOptions = DashScopeChatOptions.builder()
                 .withProxyToolCalls(true)
                 .build();
+        this.traceCollector = traceCollector;
     }
 
     @Override
@@ -76,12 +84,31 @@ public class ToolCallAgent extends ReActAgent {
 
             // 助手信息
             AssistantMessage assistantMessage = chatResponse.getResult().getOutput();
+            String thought = assistantMessage.getText();
             log.info("工具调用助手信息: {}", assistantMessage.getText());
             List<AssistantMessage.ToolCall> toolCalls = assistantMessage.getToolCalls();
             log.info("工具调用列表: {}", toolCalls);
             String collect = toolCalls.stream().map(toolCall -> String.format("工具名称: %s, 参数: %s", toolCall.name(), toolCall.arguments()))
                     .collect(Collectors.joining("\n"));
             log.info("工具调用详情: \n{}", collect);
+
+
+
+            if (toolCalls != null && !toolCalls.isEmpty()) {
+                // 假设一个 step 只调用一个工具（或合并多个）
+                // 你可以按需拆分为多个 step
+                AssistantMessage.ToolCall firstTool = toolCalls.get(0);
+                ActRecord.ReasoningStep step = new ActRecord.ReasoningStep(
+                        java.util.UUID.randomUUID().toString(),
+                        messageHistory.size(), // 你需要维护 step 序号，见下文
+                        thought,
+                        firstTool.name(),
+                        JSONUtil.toBean(firstTool.arguments(), Map.class), // 解析 JSON 字符串为 Map
+                        null, // observation 稍后在 act() 中填充
+                        java.time.Instant.now()
+                );
+                traceCollector.addStep(step);
+            }
 
             // 如果不需要调用工具，则返回false
             if (toolCalls == null || toolCalls.isEmpty()) {

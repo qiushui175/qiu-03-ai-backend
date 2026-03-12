@@ -1,6 +1,8 @@
 package com.qiushui.qiu03aiagentbackend.agent;
 
 import com.qiushui.qiu03aiagentbackend.advisor.MyLoggerAdvisor;
+import com.qiushui.qiu03aiagentbackend.service.TraceCollector;
+import jakarta.annotation.Resource;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.tool.ToolCallback;
@@ -18,9 +20,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class QiuManus extends ToolCallAgent{
 
-
-    public QiuManus(ToolCallback[] availableTools, ChatModel dashscopeChatModel) {
-        super(availableTools);
+    public QiuManus(ToolCallback[] availableTools, ChatModel dashscopeChatModel, TraceCollector traceCollector) {
+        super(availableTools, traceCollector);
 
         this.setName("QiuManus");
         this.setSystemPrompt("You are QiuManus... " +

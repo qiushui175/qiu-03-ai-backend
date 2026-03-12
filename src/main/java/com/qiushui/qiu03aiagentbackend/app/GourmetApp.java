@@ -1,8 +1,13 @@
 package com.qiushui.qiu03aiagentbackend.app;
 
+import cn.hutool.core.util.StrUtil;
 import com.qiushui.qiu03aiagentbackend.advisor.MyLoggerAdvisor;
+import com.qiushui.qiu03aiagentbackend.agent.AgentState;
+import com.qiushui.qiu03aiagentbackend.agent.QiuManus;
+import com.qiushui.qiu03aiagentbackend.agent.ToolCallAgent;
 import com.qiushui.qiu03aiagentbackend.rag.GourmetAppRagCustomAdvisorFactory;
 import com.qiushui.qiu03aiagentbackend.rag.MyQueryRewriter;
+import com.qiushui.qiu03aiagentbackend.service.TraceCollector;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 
@@ -16,8 +21,10 @@ import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import static org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor.CHAT_MEMORY_CONVERSATION_ID_KEY;
 import static org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor.CHAT_MEMORY_RETRIEVE_SIZE_KEY;
@@ -73,6 +80,64 @@ public class GourmetApp {
                 .call().chatResponse();
         String response = chatResponse.getResult().getOutput().getText();
         return response;
+    }
+
+    public Flux<String> doChatStream(String userInput, String chatId) {
+        Flux<String> content = chatClient
+                .prompt()
+                .user(userInput)
+                .advisors(advisor -> advisor.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)
+                        .param(CHAT_MEMORY_RETRIEVE_SIZE_KEY, MAX_MEMORY_TURNS))
+                .stream().content();
+        return content;
+    }
+
+
+    @Resource
+    private ToolCallback[] availableTools;
+
+    @Resource
+    private ChatModel dashscopeChatModel;
+
+    @Resource
+    private TraceCollector traceCollector;
+
+    public Flux<String> doChatStreamForQiuManus(String userInput, String chatId) {
+        return Flux.create(sink -> {
+            try {
+                // 1. 创建新的 Agent 实例
+                ToolCallAgent agent = new QiuManus(availableTools, dashscopeChatModel, traceCollector);
+
+
+                StringBuilder finalAnswer = new StringBuilder();
+
+                // 3. 执行 ReAct 循环
+                while (agent.getState() == AgentState.RUNNING) {
+                    if (agent.think()) {
+                        // think() 决定要调用工具
+                        String observation = agent.act(); // act() 执行工具并返回结果
+
+                        // 可选：把工具执行结果也推送给前端（增强可解释性）
+                        // sink.next("[工具调用] " + observation + "\n\n");
+                    } else {
+                        // 无工具调用，获取最终回答
+                        String lastMessage = "";
+                        if (StrUtil.isNotBlank(lastMessage)) {
+                            sink.next(lastMessage);
+                            finalAnswer.append(lastMessage);
+                        }
+                        break;
+                    }
+                }
+
+                // 4. 结束流
+                sink.complete();
+
+            } catch (Exception e) {
+                log.error("Agent execution error", e);
+                sink.error(e);
+            }
+        });
     }
 
     record recommendListReport(String name, List<String> menu) {
@@ -150,7 +215,6 @@ public class GourmetApp {
         log.info("RAG Response: {}", response);
         return response;
     }
-
 
 
     public String doChatWithRAGUseCustomAdvisor(String userInput, String chatId) {
