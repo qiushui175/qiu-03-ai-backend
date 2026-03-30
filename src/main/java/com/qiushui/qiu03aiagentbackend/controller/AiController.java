@@ -77,7 +77,7 @@ public class AiController {
                     }
                 })
                 .doOnComplete(() -> {
-                    traceCollector.endTrace(fullResponse.toString()); // ✅ 此时 steps 已由 Agent 记录完整
+                    traceCollector.endTrace(fullResponse.toString()); // 此时 steps 已由 Agent 记录完整
                     emitter.complete();
                 })
                 .doOnError(error -> {
